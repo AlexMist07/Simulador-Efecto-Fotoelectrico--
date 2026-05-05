@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Simulador Efecto Fotoeléctrico</title>
+
+<style>
+body {
+    text-align: center;
+    font-family: Arial;
+    background: linear-gradient(to bottom, #0f2027, #203a43, #2c5364);
+    color: white;
+}
+
+#foco {
+    width: 120px;
+    height: 120px;
+    margin: 20px auto;
+    border-radius: 50%;
+    background: gray;
+    position: relative;
+}
+
+.electron {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    background: white;
+    border-radius: 50%;
+}
+</style>
+</head>
+
+<body>
+
+<h2>Simulador del Efecto Fotoeléctrico</h2>
+
+<p>Material:</p>
+<select id="material">
+  <option value="30">Sodio</option>
+  <option value="50" selected>Zinc</option>
+  <option value="70">Cobre</option>
+</select>
+
+<p>Frecuencia: <span id="fVal">0</span></p>
+<input type="range" id="frecuencia" min="0" max="100" value="0">
+
+<p>Intensidad: <span id="iVal">0</span></p>
+<input type="range" id="intensidad" min="0" max="100" value="0">
+
+<h3 id="estado">No hay emisión</h3>
+
+<div id="foco"></div>
+
+<p id="tipoLuz"></p>
+<p>Energía del fotón: <span id="energia">0</span></p>
+<p>Corriente generada: <span id="corriente">0</span></p>
+<p id="explicacion"></p>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+
+    const fSlider = document.getElementById("frecuencia");
+    const iSlider = document.getElementById("intensidad");
+    const material = document.getElementById("material");
+
+    const foco = document.getElementById("foco");
+    const estado = document.getElementById("estado");
+
+    const fVal = document.getElementById("fVal");
+    const iVal = document.getElementById("iVal");
+
+    const tipoLuz = document.getElementById("tipoLuz");
+    const energiaText = document.getElementById("energia");
+    const corrienteText = document.getElementById("corriente");
+    const explicacion = document.getElementById("explicacion");
+
+    function getColor(f) {
+        const hue = (f / 100) * 270;
+        return "hsl(" + hue + ",100%,50%)";
+    }
+
+    function spawnElectron() {
+        const e = document.createElement("div");
+        e.className = "electron";
+
+        e.style.left = "60px";
+        e.style.top = "60px";
+
+        foco.appendChild(e);
+
+        const angle = Math.random() * Math.PI * 2;
+        const dist = 50 + Math.random() * 40;
+
+        const x = Math.cos(angle) * dist;
+        const y = Math.sin(angle) * dist;
+
+        setTimeout(function() {
+            e.style.transition = "0.5s linear";
+            e.style.transform = "translate(" + x + "px," + y + "px)";
+            e.style.opacity = "0";
+        }, 10);
+
+        setTimeout(function() {
+            if (e.parentNode) foco.removeChild(e);
+        }, 500);
+    }
+
+    function actualizar() {
+        const f = parseInt(fSlider.value);
+        const i = parseInt(iSlider.value);
+        const umbral = parseInt(material.value);
+
+        fVal.textContent = f;
+        iVal.textContent = i;
+
+        // tipo de luz
+        if (f < 30) tipoLuz.textContent = "Infrarrojo";
+        else if (f < 50) tipoLuz.textContent = "Luz visible (rojo)";
+        else if (f < 70) tipoLuz.textContent = "Luz visible (verde)";
+        else tipoLuz.textContent = "Ultravioleta";
+
+        // energía (simulada)
+        let energia = f * 0.1;
+        energiaText.textContent = energia.toFixed(2);
+
+        if (f >= umbral) {
+            const color = getColor(f);
+
+            foco.style.background = color;
+            foco.style.boxShadow = "0 0 " + (20 + i) + "px " + color;
+
+            estado.textContent = "Electrones liberados ⚡";
+
+            // corriente
+            let corriente = i * (f - umbral);
+            corrienteText.textContent = corriente;
+
+            // electrones
+            let cantidad = Math.floor(i / 10);
+            for (let k = 0; k < cantidad; k++) {
+                spawnElectron();
+            }
+
+            explicacion.textContent = "La luz tiene suficiente energía para liberar electrones.";
+
+        } else {
+            foco.style.background = "gray";
+            foco.style.boxShadow = "none";
+
+            estado.textContent = "No hay emisión ❌";
+            corrienteText.textContent = 0;
+
+            explicacion.textContent = "La frecuencia no supera el umbral del material.";
+        }
+    }
+
+    fSlider.addEventListener("input", actualizar);
+    iSlider.addEventListener("input", actualizar);
+    material.addEventListener("change", actualizar);
+
+    actualizar();
+});
+</script>
+
+</body>
+</html>
